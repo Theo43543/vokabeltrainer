@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vokabeln">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1015" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1e1d" media="(prefers-color-scheme: dark)">
 <title>Englisch Vokabeltrainer</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -22,11 +22,11 @@
    COLOUR and TYPE: Grauweiß/Graphit, ein Akzent in Petrol, Grün/Rot nur für Bewertung; Inter
    LAYOUT: Handy eine Spalte; iPad zwei Spalten (Übersicht | Einstellungen), Lernkarte zentriert */
 :root{color-scheme:light dark;
---bg:light-dark(#f5f6f8,#0c1015);--sf:light-dark(#ffffff,#151b23);--sf2:light-dark(#eef0f3,#1c242e);
---ink:light-dark(#111827,#e8ecf1);--mute:light-dark(#667085,#8b96a5);--line:light-dark(#e3e6eb,#252e3a);
---ac:light-dark(#0b6e7f,#4cc0cf);--ac-ink:light-dark(#ffffff,#06242a);--ac-soft:light-dark(#e3f2f4,#11323a);
---ok:light-dark(#18794e,#46c28a);--ok-soft:light-dark(#e5f4ec,#12301f);--bad:light-dark(#c4320a,#ff8a65);--bad-soft:light-dark(#fdece6,#3a1a12);
---sh:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06)}
+--bg:light-dark(#ffffff,#1f1e1d);--sf:light-dark(#ffffff,#2a2826);--sf2:light-dark(#f5f2ef,#33302d);
+--ink:light-dark(#1f1e1d,#f3efe9);--mute:light-dark(#77716a,#a39d95);--line:light-dark(#ebe5df,#3b3733);
+--ac:light-dark(#d97757,#e08a6a);--ac-ink:#ffffff;--ac-soft:light-dark(#fbeee8,#4a3229);--ac-txt:light-dark(#b8532f,#f0a184);
+--ok:light-dark(#18794e,#46c28a);--ok-soft:light-dark(#e7f4ec,#1d3326);--bad:light-dark(#c4320a,#ff8a65);--bad-soft:light-dark(#fdece6,#40221a);
+--sh:0 1px 2px rgba(31,30,29,.05),0 4px 16px rgba(31,30,29,.06)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
@@ -54,7 +54,7 @@ h1{font-size:clamp(28px,5vw,36px);line-height:1.1;margin:0;font-weight:700;lette
 .fach{display:flex;flex-direction:column;align-items:center;gap:6px}
 .tube{width:100%;height:96px;background:var(--sf2);border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
 .tube i{display:block;width:100%;background:var(--ac);border-radius:10px 10px 0 0;transition:height .4s}
-.fach:last-child .tube i{background:var(--ok)}
+
 .fach b{font-size:16px;font-weight:600;line-height:1}
 .fach small{font-size:12px;color:var(--mute);line-height:1}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
@@ -93,12 +93,12 @@ details p{margin:4px 0 0}
 .cnt{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .kart{background:var(--sf);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:clamp(22px,5vw,40px);min-height:clamp(260px,42vh,380px);display:flex;flex-direction:column}
 .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
-.pill{background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:2px 10px;font-weight:600;white-space:nowrap}
+.pill{background:var(--ac-soft);color:var(--ac-txt);border-radius:999px;padding:2px 10px;font-weight:600;white-space:nowrap}
 .q{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
 .lab{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:6px}
 .word{font-size:clamp(26px,6vw,38px);line-height:1.2;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
 .ans{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
-.ans .word{color:var(--ac);font-size:clamp(24px,5.4vw,34px)}
+.ans .word{color:var(--ac-txt);font-size:clamp(24px,5.4vw,34px)}
 .ex{font-size:15px;color:var(--mute);margin-top:14px;line-height:1.5}
 .ex span{white-space:nowrap}
 .res{display:inline-block;margin-top:12px;font-weight:600;font-size:14px;border-radius:8px;padding:4px 10px}
