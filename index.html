@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vokabeln">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Englisch Vokabeltrainer</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2340a8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Kalam:wght@400;700&display=swap">
+<style>
+/* VOICE: freundlich, ruhig, schnell – ein Lernwerkzeug, kein Spiel
+   IDEA: ein Karteikasten mit 6 Fächern, Karten wandern nach rechts
+   PICTURE: der Kasten selbst, Fächer füllen sich mit Karten
+   COLOUR and TYPE: Tintenblau-Band, weiße Karten, Textmarker-Gelb; Nunito + Kalam für die Karten
+   LAYOUT: eine Spalte, Kasten oben, Start-Button, Einstellungen darunter */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1120);--ink:light-dark(#14182b,#eef0f8);--mute:light-dark(#5b6178,#9aa2bf);
+--band:light-dark(#2340a8,#16255e);--card:light-dark(#ffffff,#1a2140);--line:light-dark(#dde2f0,#2a3360);
+--hi:#ffd84a;--ok:light-dark(#1d8a4e,#4cd38a);--bad:light-dark(#c62f3a,#ff7a83);--soft:light-dark(#f3f5fb,#141a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.band{background:var(--band);color:#fff;padding:20px 0 26px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:800}
+.sub{opacity:.8;font-size:14px}
+.box{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:20px;background:rgba(0,0,0,.22);padding:8px;border-radius:14px}
+.fach{background:rgba(255,255,255,.08);border-radius:8px;height:130px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 5px;position:relative}
+.stack{display:flex;flex-direction:column-reverse;gap:2px;margin-bottom:6px}
+.stack i{display:block;height:5px;border-radius:2px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.fach b{font-size:18px;text-align:center;line-height:1}
+.fach small{display:block;text-align:center;font-size:11px;opacity:.75}
+.due{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.due strong{font-size:40px;line-height:1;font-weight:800}
+.due span{font-size:14px;opacity:.85}
+.btn{background:var(--hi);color:#14182b;font-weight:800;border-radius:12px;padding:12px 20px;min-height:48px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.sec{padding:20px 0 6px}
+.sec h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{border-radius:9px;min-height:44px;font-weight:700;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.row .btn{flex:1}
+.links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0 30px;font-size:14px}
+.links button{color:var(--mute);text-decoration:underline;min-height:44px}
+.hint{font-size:13px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px}
+/* Session */
+.bar{height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--hi);width:0;transition:width .25s}
+.kart{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:-14px;padding:22px 18px;
+box-shadow:0 10px 30px rgba(10,20,60,.12);background-image:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);background-position:0 60px}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:8px;gap:8px}
+.ph{background:var(--hi);color:#14182b;border-radius:6px;padding:0 7px;font-weight:800}
+.word{font-family:Kalam,cursive;font-size:34px;line-height:1.15;font-weight:700;margin:6px 0 4px;overflow-wrap:anywhere}
+.ans{font-family:Kalam,cursive;font-size:27px;line-height:1.2;color:var(--band);overflow-wrap:anywhere}
+:root:not([data-theme=light]) .ans{color:light-dark(#2340a8,#9fb4ff)}
+.ex{font-size:15px;color:var(--mute);margin-top:12px;font-style:italic}
+.res{font-weight:800;margin-top:8px}.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+input[type=text],input[type=search]{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.acts .w{background:var(--bad);color:#fff}.acts .r{background:var(--ok);color:#fff}
+.full{grid-column:1/-1}
+.list{list-style:none;padding:0;margin:10px 0 30px}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .de{color:var(--mute);font-size:14px}
+.list .ph{flex:none;align-self:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}
+.modal div{background:var(--card);border-radius:16px;padding:20px;max-width:360px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="modal" id="confirm" hidden><div><p style="margin-top:0"><b>Fortschritt zurücksetzen?</b><br>Alle Karten kommen zurück in Phase 1.</p><div class="acts"><button class="btn ghost" id="cNo">Abbrechen</button><button class="btn w" id="cYes" style="background:var(--bad);color:#fff">Zurücksetzen</button></div></div></div>
+<script>
+{
+const T=["Fast Fashion","Biodiversity","Renewable Energies","Climate Change"];
+const V=[
+[0,"sustainability","Nachhaltigkeit","[…] now central to discussions on sustainability …","l. 4"],
+[0,"inexpensive","billig","[…] and marketing of inexpensive clothing …","ll. 5–6"],
+[0,"carbon emissions","CO₂-Emissionen","[…] fashion production comprises 10% of total global carbon emissions …","ll. 14–15"],
+[0,"to pollute","verschmutzen","The industry dries up water resources and pollutes rivers and streams …","ll. 15–16"],
+[0,"microfibers","Mikrofasern","Even washing clothes releases 500,000 tons of microfibers into the ocean each year …","ll. 17–18"],
+[0,"low-cost garments","günstige Kleidung","Fast fashion companies focus on low-cost garments …","l. 7"],
+[0,"consumption","Konsum","[…] and mindless consumption.","ll. 65–66"],
+[0,"not environmentally friendly","nicht umweltfreundlich","[…] is also not environmentally friendly …","ll. 50–51"],
+[0,"resource depletion","Ressourcenerschöpfung","[…] have the highest impacts on resource depletion …","ll. 23–24"],
+[0,"supply chain","Lieferkette","The time it takes for a product to go through the supply chain …","l. 25"],
+[0,"greenhouse gases","Treibhausgase","[…] emission of greenhouse gases …","ll. 32–33"],
+[0,"energy-intensive","energieintensiv","The process of making plastic fibers into textiles is an energy-intensive process …","l. 48"],
+[0,"pesticides","Pestizide","Pesticides deemed necessary for the growth of cotton present health risks to farmers.","ll. 51–52"],
+[0,"forced labour","Zwangsarbeit","[…] found evidence of forced and child labour in the fashion industry …","ll. 58–59"],
+[0,"child labour","Kinderarbeit","[…] found evidence of forced and child labour in the fashion industry …","ll. 58–59"],
+[1,"biodiversity","die Artenvielfalt / die Biodiversität","Biodiversity is the name we give to the variety of all life on Earth.","l. 1"],
+[1,"ecosystem","das Ökosystem","All living things exist within their own communities, or ecosystems – oceans, forests, deserts, ice caps and even cities.","ll. 3–4"],
+[1,"resilient","widerstandsfähig / belastbar","Nature around us isn't enough – we need a natural world that is complex, resilient, thriving and full of variety.","ll. 12–13"],
+[1,"sustainable","nachhaltig","Different animals and plants in a habitat help to make that place stable and sustainable.","ll. 14–15"],
+[1,"ecosystem services","die Ökosystemleistungen","The benefits biodiversity brings are called ecosystem services.","l. 18"],
+[1,"species richness","der Artenreichtum","Species richness is the number of different species in an area, a way of measuring biodiversity.","ll. 23–24"],
+[1,"wildlife","die Tierwelt / wild lebende Tiere und Pflanzen","",""],
+[1,"food chain","die Nahrungskette","",""],
+[1,"pollution","die (Umwelt-)Verschmutzung","",""],
+[1,"global warming","die Erderwärmung / globale Erwärmung","",""],
+[1,"extinction","das Aussterben","Overall biodiversity loss can speed up extinction.","l. 32"],
+[1,"endangered species","die bedrohten Arten / gefährdete Arten","It keeps a Red List (…) of endangered species, an important indicator of the health of the world's biodiversity.","ll. 35–36"],
+[1,"mass extinction","das Massenaussterben","Researchers agree that five huge mass extinction events have already happened, including the one that wiped out the dinosaurs 66 million years ago.","ll. 41–42"],
+[1,"habitat","der Lebensraum","We are overexploiting Earth's natural resources and converting natural habitats into farms, factories, roads and cities.","ll. 53–54"],
+[1,"invasive alien species","die invasive gebietsfremde Art","However, if that species causes harm to wildlife or humans, it is called an invasive alien species.","ll. 64–65"],
+[2,"renewable energy","erneuerbare Energie","In any discussion about climate change, renewable energy usually tops the list …","l. 1"],
+[2,"greenhouse gases","Treibhausgase","[…] don't emit carbon dioxide and other greenhouse gases that contribute to global warming.","ll. 3–4"],
+[2,"resilient","widerstandsfähig / belastbar","[…] makes electric grids more resilient, expands energy access …","l. 6"],
+[2,"to harness","nutzen / gewinnen","For centuries, people have harnessed the energy of river currents …","ll. 22–23"],
+[2,"to displace","vertreiben / umsiedeln","Large dams can disrupt river ecosystems … harming wildlife, and displacing residents.","l. 27"],
+[2,"to be vulnerable","anfällig sein","Hydropower generation is vulnerable to silt buildup …","l. 27"],
+[2,"to proliferate","sich verbreiten / zunehmen","Now, electricity-generating wind turbines are proliferating around the globe …","ll. 30–31"],
+[2,"to object to","sich widersetzen / Einwände haben gegen","Some people may object to how wind turbines look on the horizon …","l. 35"],
+[2,"to decline","sinken / zurückgehen","[…] wind energy, whose prices are declining, is proving too valuable a resource to deny.","l. 36"],
+[2,"to reshape","umgestalten / verändern","Solar power is reshaping energy markets around the world.","l. 44"],
+[2,"flexible","flexibel / anpassungsfähig","Like solar power, biomass is a flexible energy source …","l. 54"],
+[2,"to compete with","konkurrieren mit","Critics of corn-based ethanol … say it competes with the food market for corn …","l. 57"],
+[2,"hazard","Gefahr / Risiko","[…] led to toxic algae blooms and other environmental hazards.","l. 58"],
+[2,"to mandate","vorschreiben / verpflichten","[…] policies that mandate a certain percentage of energy from renewable sources.","l. 70"],
+[2,"finite","endlich / begrenzt","[…] fossil fuels are a finite resource …","l. 75"],
+[3,"greenhouse gas","Treibhausgas","The main greenhouse gases that are causing climate change …","l. 7"],
+[3,"water scarcity","Wasserknappheit","The consequences of climate change include, among others, intense drought, water scarcity, …","l. 23"],
+[3,"severe","schwer, heftig, schlimm","The consequences of climate change include, among others, intense drought, water scarcity, severe fires …","ll. 23–24"],
+[3,"housing","die Unterkunft, der Wohnraum","Climate change can affect our health, ability to grow food, housing, safety and work.","l. 28"],
+[3,"sea-level rise","Meeresspiegelanstieg","Conditions like sea-level rise and saltwater intrusion have advanced to the point …","ll. 29–30"],
+[3,"saltwater intrusion","Salzwasserintrusion","Conditions like sea-level rise and saltwater intrusion have advanced to the point …","ll. 29–30"],
+[3,"protracted","langwierig, sich hinziehend, länger","[…] while protracted droughts are putting people at risk of famine.","ll. 30–31"],
+[3,"famine","Hungersnot","[…] while protracted droughts are putting people at risk of famine.","ll. 30–31"],
+[3,"emission","Emission","The emissions that cause climate change …","l. 38"],
+[3,"global frameworks","globales Rahmenabkommen","We also have global frameworks and agreements to guide progress, …","l. 47"],
+[3,"fossil fuels","fossile Brennstoffe","Switching energy systems from fossil fuels to renewables like solar or wind will reduce …","l. 51"],
+[3,"vulnerable","verwundbar, verletzlich, gefährdet","Adaptions will be required everywhere but must be prioritized now for the most vulnerable people …","ll. 58–59"],
+[3,"to cope","bewältigen, umgehen mit","[…] for the most vulnerable people with the fewest resources to cope with climate hazards.","ll. 59–60"],
+[3,"vastly","wesentlich, erheblich","But climate inaction is vastly more expensive.","ll. 64–65"],
+[3,"to devastate","vernichten, (völlig) zerstören","The floods were devastating to the country.",""]
+];
+const C=V.map(v=>({id:v[0]+"|"+v[1],t:v[0],en:v[1],de:v[2],ex:v[3],ln:v[4]}));
+const DAY=864e5,IV=[0,0,1,3,9,29,90];
+const KEY="vt-theo-v1";
+let S={prog:{},topics:[0,1,2,3],dir:"de",mode:"flip",t:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.prog)S=Object.assign(S,s)}catch(e){}
+S.dir="de";
+let dbRef=null,dbTimer=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const app=$("app");
+const ph=c=>(S.prog[c.id]||{}).p||1;
+const isDue=c=>((S.prog[c.id]||{}).d||0)<=Date.now();
+const pool=()=>C.filter(c=>S.topics.includes(c.t));
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(dbRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{dbRef.set({json:JSON.stringify(S)}).catch(()=>{})},800)}}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function home(){
+ const P=pool(),cnt=[0,0,0,0,0,0];P.forEach(c=>cnt[ph(c)-1]++);
+ const due=P.filter(isDue).length,max=Math.max(1,...cnt);
+ app.innerHTML=`<div class="band"><div class="wrap">
+ <div class="top"><h1>Vokabeltrainer</h1><span class="sub">Deutsch → Englisch · ${P.length} Karten</span></div>
+ <div class="box">${cnt.map((n,i)=>`<div class="fach"><div class="stack">${Array.from({length:Math.min(14,Math.ceil(n/max*14))},()=>"<i></i>").join("")}</div><b>${n}</b><small>Phase ${i+1}</small></div>`).join("")}</div>
+ <div class="due"><div><strong>${due}</strong><br><span>${due===1?"Karte":"Karten"} heute fällig</span></div>
+ <button class="btn" id="go" ${due?"":"disabled"}>Jetzt lernen</button></div></div></div>
+ <div class="wrap">
+ <div class="sec"><h2>Themen</h2><div class="chips">${T.map((t,i)=>`<button class="chip" data-t="${i}" aria-pressed="${S.topics.includes(i)}">${t}</button>`).join("")}</div></div>
+ <div class="sec"><h2>Abfrage</h2><div class="seg" id="mode">${[["flip","Aufdecken"],["type","Eintippen"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join("")}</div></div>
+ <div class="row"><button class="btn ghost" id="free">Alle frei üben</button></div>
+ <p class="hint"><b>So funktioniert's:</b> Gewusst → Karte rückt eine Phase weiter und kommt erst nach 1, 3, 9, 29 bzw. 90 Tagen wieder. Nicht gewusst → zurück in Phase 1. „Frei üben“ fragt alle gewählten Karten ab, ohne die Phasen zu ändern.<br><br><b>Als App:</b> Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“.</p>
+ <div class="links"><button id="list">Wortliste ansehen</button><button id="reset">Fortschritt zurücksetzen</button></div></div>`;
+ app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;S.topics=S.topics.includes(t)?S.topics.filter(x=>x!==t):[...S.topics,t].sort();if(!S.topics.length)S.topics=[t];save();home()});
+ $("mode").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.k;save();home()});
+ $("go").onclick=()=>start(true);$("free").onclick=()=>start(false);
+ $("list").onclick=list;$("reset").onclick=()=>{$("confirm").hidden=false};
+}
+$("cNo").onclick=()=>{$("confirm").hidden=true};
+$("cYes").onclick=()=>{S.prog={};save();$("confirm").hidden=true;home()};
+
+let Q=[],cur=null,learn=true,total=0,right=0,wrong=0,revealed=false,curDir="en";
+function start(l){learn=l;Q=shuf(pool().filter(c=>!l||isDue(c)));total=Q.length;right=wrong=0;if(Q.length)next();else home()}
+function next(){
+ if(!Q.length)return done();
+ cur=Q.shift();revealed=false;curDir=S.dir==="mix"?(Math.random()<.5?"en":"de"):S.dir;card();
+}
+function card(res){
+ const q=curDir==="en"?cur.en:cur.de,a=curDir==="en"?cur.de:cur.en;
+ const pct=total?Math.round((total-Q.length-(revealed?0:1))/total*100):0;
+ let body="";
+ if(!revealed){
+  body=S.mode==="type"?`<input type="text" id="inp" placeholder="${curDir==="en"?"Deutsch":"Englisch"} eingeben" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="acts"><button class="btn full" id="chk">Prüfen</button></div>`
+  :`<div class="acts"><button class="btn full" id="rev">Aufdecken</button></div>`;
+ }else{
+  body=`<div class="ans">${esc(a)}</div>${res!==undefined?`<div class="res ${res?"ok":"bad"}">${res?"Richtig!":"Leider falsch"}</div>`:""}
+  ${cur.ex?`<div class="ex">„${esc(cur.ex)}“${cur.ln?` (${esc(cur.ln)})`:""}</div>`:""}`;
+ }
+ app.innerHTML=`<div class="band" style="padding-bottom:34px"><div class="wrap"><div class="top"><button id="back" style="color:#fff;min-height:44px">← Zurück</button><span class="sub">${learn?"Lernen":"Frei üben"} · noch ${Q.length+1}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div></div>
+ <div class="wrap"><div class="kart"><div class="meta"><span>${esc(T[cur.t])}</span><span class="ph">Phase ${ph(cur)}</span></div>
+ <div class="word">${esc(q)}</div>${body}</div>
+ ${revealed?(S.mode==="type"&&res!==undefined?`<div class="acts">${res?`<button class="btn full" id="nx">Weiter</button>`:`<button class="btn ghost" id="ov">War doch richtig</button><button class="btn" id="nx">Weiter</button>`}</div>`
+ :`<div class="acts"><button class="btn w" id="no">Nicht gewusst</button><button class="btn r" id="yes">Gewusst</button></div>`):""}
+ <p class="sub" style="color:var(--mute);text-align:center">✓ ${right} · ✗ ${wrong}</p></div>`;
+ $("back").onclick=home;
+ if($("rev"))$("rev").onclick=()=>{revealed=true;card()};
+ if($("inp")){const i=$("inp");setTimeout(()=>i.focus(),50);const go=()=>{const ok=check(i.value,a);revealed=true;card(ok);lastOk=ok};$("chk").onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()}}
+ if($("yes"))$("yes").onclick=()=>grade(true);
+ if($("no"))$("no").onclick=()=>grade(false);
+ if($("nx"))$("nx").onclick=()=>grade(lastOk);
+ if($("ov"))$("ov").onclick=()=>grade(true);
+}
+let lastOk=false;
+const norm=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/₂/g,"2")
+ .replace(/^(der|die|das|the|a|an|to|sich)\s+/,"").replace(/^be\s+/,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function variants(a){const out=new Set();a.split(/[\/,]/).forEach(p=>{p=p.trim();if(!p)return;
+ [p.replace(/\([^)]*\)/g,""),p.replace(/[()]/g,"").replace(/-\s*/g,"")].forEach(v=>{let n=norm(v);out.add(n);out.add(norm(n))})});return[...out].filter(Boolean)}
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function check(inp,a){const x=norm(norm(inp));if(!x)return false;return variants(a).some(v=>v===x||(v.length>5&&lev(v,x)<=1)||v.replace(/ /g,"")===x.replace(/ /g,""))}
+function grade(ok){
+ if(ok)right++;else{wrong++;Q.push(cur)}
+ if(learn){const p=ok?Math.min(6,ph(cur)+1):1;S.prog[cur.id]={p,d:ok?Date.now()+IV[p]*DAY-36e5:0};save()}
+ next();
+}
+function done(){
+ app.innerHTML=`<div class="band"><div class="wrap"><h1>Fertig!</h1><p class="sub">${learn?"Alle fälligen Karten gelernt.":"Freies Üben beendet."}</p>
+ <div class="due"><div><strong>${right}</strong><br><span>richtige Antworten</span></div><div><strong>${wrong}</strong><br><span>Fehler</span></div></div></div></div>
+ <div class="wrap"><div class="row"><button class="btn" id="h">Zum Karteikasten</button></div></div>`;
+ $("h").onclick=home;
+}
+function list(){
+ app.innerHTML=`<div class="band"><div class="wrap"><div class="top"><button id="back" style="color:#fff;min-height:44px">← Zurück</button><span class="sub">${C.length} Vokabeln</span></div><h1 style="margin-top:8px">Wortliste</h1></div></div>
+ <div class="wrap"><div class="sec"><input type="search" id="q" placeholder="Suchen …"></div><div id="ls"></div></div>`;
+ const draw=()=>{const q=$("q").value.toLowerCase();$("ls").innerHTML=T.map((t,i)=>{const r=C.filter(c=>c.t===i&&(c.en+c.de).toLowerCase().includes(q));return r.length?`<div class="sec"><h2>${t}</h2><ul class="list">${r.map(c=>`<li><div><b>${esc(c.en)}</b><div class="de">${esc(c.de)}</div></div><span class="ph">${ph(c)}</span></li>`).join("")}</ul></div>`:""}).join("")};
+ $("q").oninput=draw;draw();$("back").onclick=home;
+}
+home();
+(async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use("db"),user=await claude.use("user");if(!db||!user)return;
+ const id=await user.id();if(!id)return;dbRef=db.collection("data/users/"+id).doc("vokabeltrainer");
+ const snap=await dbRef.get();const d=snap&&(snap.data?snap.data():snap);
+ if(d&&d.json){const r=JSON.parse(d.json);if(r&&r.t>S.t){S=Object.assign(S,r);S.dir="de";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!Q.length&&!cur)home()}}
+ else if(S.t)dbRef.set({json:JSON.stringify(S)}).catch(()=>{});
+}catch(e){}})();
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
