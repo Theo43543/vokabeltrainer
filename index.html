@@ -129,7 +129,7 @@ padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 
 .home{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;max-width:none;margin:0}
 .hl{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px}
 .hl header{margin:0}
-.hero{flex:1;min-height:150px;display:flex;flex-direction:column;gap:16px}
+.hero{flex:1;min-height:min-content;display:flex;flex-direction:column;gap:16px}
 .hero>div:first-child{flex:1;display:flex;flex-direction:column;justify-content:center}
 .hero .n{font-size:clamp(48px,12vh,120px);font-weight:700;line-height:1;letter-spacing:-.03em}
 .hero .l{color:var(--mute);font-size:15px;margin-top:6px}
@@ -170,6 +170,8 @@ padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 
  .tw{flex:1;display:flex;flex-direction:column;min-height:0}
  .home .topics{flex:1;grid-auto-rows:1fr}
 }
+.home .topic:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-height:720px){.home,.hl,.hr{gap:12px}.hero{padding:16px;gap:10px}.hero .n{font-size:44px}.home .topic{min-height:42px;padding:6px 10px;font-size:14px}.btn.big{min-height:48px}.hl header h1{font-size:26px}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -178,7 +180,7 @@ padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 
 <main id="app"></main>
 <script>
 {
-const T=["Fast Fashion","Biodiversity","Renewable Energies","Climate Change"];
+const T=["Fast Fashion","Biodiversity","Renewable Energies","Climate Change","Resource Depletion"];
 const V=[
 [0,"sustainability","Nachhaltigkeit","[…] now central to discussions on sustainability …","l. 4"],
 [0,"inexpensive","billig","[…] and marketing of inexpensive clothing …","ll. 5–6"],
@@ -239,12 +241,28 @@ const V=[
 [3,"vulnerable","verwundbar, verletzlich, gefährdet","Adaptions will be required everywhere but must be prioritized now for the most vulnerable people …","ll. 58–59"],
 [3,"to cope","bewältigen, umgehen mit","[…] for the most vulnerable people with the fewest resources to cope with climate hazards.","ll. 59–60"],
 [3,"vastly","wesentlich, erheblich","But climate inaction is vastly more expensive.","ll. 64–65"],
-[3,"to devastate","vernichten, (völlig) zerstören","The floods were devastating to the country.",""]
+[3,"to devastate","vernichten, (völlig) zerstören","The floods were devastating to the country.",""],
+[4,"natural resources","natürliche Ressourcen","",""],
+[4,"resource consumption","Ressourcenverbrauch","",""],
+[4,"material extraction","Rohstoffabbau","",""],
+[4,"environmental impacts","Umweltauswirkungen","",""],
+[4,"biodiversity loss","Verlust der Artenvielfalt","",""],
+[4,"pollution","Umweltverschmutzung","",""],
+[4,"(un-)sustainable","(nicht) nachhaltig","",""],
+[4,"low (high) income countries","Länder mit niedrigem (hohem) Einkommen","",""],
+[4,"resource efficiency","Ressourceneffizienz","",""],
+[4,"sustainable consumption","nachhaltiger Konsum","",""],
+[4,"recycling","Wiederverwertung / Recycling","",""],
+[4,"renewable energies","erneuerbare Energien","",""],
+[4,"resource extraction","Rohstoffgewinnung","",""],
+[4,"to reduce","reduzieren / verringern","",""],
+[4,"to recycle","recyceln / wiederverwerten","",""]
 ];
 const C=V.map(v=>({id:v[0]+"|"+v[1],t:v[0],en:v[1],de:v[2],ex:v[3],ln:v[4]}));
 const KEY="vt-theo-v1";
 let S={prog:{},topics:[0,1,2,3],mode:"flip",t:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.prog)S=Object.assign(S,s)}catch(e){}
+if((S.nT||4)<T.length){for(let i=S.nT||4;i<T.length;i++)if(!S.topics.includes(i))S.topics.push(i)}S.nT=T.length;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id),app=$("app");
 const pool=()=>C.filter(c=>S.topics.includes(c.t));
