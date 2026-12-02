@@ -125,7 +125,6 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;paddin
 </head>
 <body>
 <main class="wrap" id="app"></main>
-<div class="modal" id="confirm" hidden><div class="card"><b>Fortschritt zurücksetzen?</b><p class="sub" style="margin:6px 0 0">Alle Karten kommen zurück in Phase 1. Das lässt sich nicht rückgängig machen.</p><div class="acts"><button class="btn sec" id="cNo">Abbrechen</button><button class="btn no" id="cYes">Zurücksetzen</button></div></div></div>
 <script>
 {
 const T=["Fast Fashion","Biodiversity","Renewable Energies","Climate Change"];
@@ -192,13 +191,11 @@ const V=[
 [3,"to devastate","vernichten, (völlig) zerstören","The floods were devastating to the country.",""]
 ];
 const C=V.map(v=>({id:v[0]+"|"+v[1],t:v[0],en:v[1],de:v[2],ex:v[3],ln:v[4]}));
-const DAY=864e5,IV=[0,0,1,3,9,29,90],KEY="vt-theo-v1";
+const KEY="vt-theo-v1";
 let S={prog:{},topics:[0,1,2,3],mode:"flip",t:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.prog)S=Object.assign(S,s)}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id),app=$("app");
-const ph=c=>(S.prog[c.id]||{}).p||1;
-const isDue=c=>((S.prog[c.id]||{}).d||0)<=Date.now();
 const pool=()=>C.filter(c=>S.topics.includes(c.t));
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -207,32 +204,26 @@ let view="home";
 
 function home(){
  view="home";
- const P=pool(),cnt=[0,0,0,0,0,0];P.forEach(c=>cnt[ph(c)-1]++);
- const due=P.filter(isDue).length,max=Math.max(1,...cnt);
+ const n=pool().length;
  app.innerHTML=`<div class="home">
  <header><h1>Vokabeltrainer</h1><div class="sub">Deutsch → Englisch · ${C.length} Vokabeln</div></header>
- <div class="card">
-  <div class="due"><div><div class="n">${due}</div><div class="l">heute fällig</div></div>
-  <button class="btn" id="go" ${due?"":"disabled"}>${due?"Lernen":"Erledigt"}</button></div>
-  <div class="box">${cnt.map((n,i)=>`<div class="fach"><div class="tube"><i style="height:${n?Math.max(8,n/max*100):0}%"></i></div><b>${n}</b><small>${i+1}</small></div>`).join("")}</div>
- </div>
+ <div class="card"><div class="due"><div><div class="n">${n}</div><div class="l">Vokabeln ausgewählt</div></div>
+ <button class="btn" id="go">Abfrage starten</button></div></div>
  <div><h2 class="h2">Themen</h2><div class="topics">${T.map((t,i)=>`<button class="topic" data-t="${i}" aria-pressed="${S.topics.includes(i)}"><span class="ck">${CK}</span><span>${t}</span></button>`).join("")}</div></div>
  <div><h2 class="h2">Abfrage</h2><div class="seg" id="mode">${[["flip","Aufdecken"],["type","Eintippen"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join("")}</div></div>
- <div class="two"><button class="btn sec" id="free">Frei üben</button><button class="btn sec" id="list">Wortliste</button></div>
+ <button class="btn sec wide" id="list">Wortliste</button>
  </div>`;
  app.querySelectorAll(".topic").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;S.topics=S.topics.includes(t)?S.topics.filter(x=>x!==t):[...S.topics,t].sort();if(!S.topics.length)S.topics=[t];save();home()});
  $("mode").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.k;save();home()});
- $("go").onclick=()=>start(true);$("free").onclick=()=>start(false);$("list").onclick=list;
+ $("go").onclick=start;$("list").onclick=list;
 }
-$("cNo").onclick=()=>{$("confirm").hidden=true};
-$("cYes").onclick=()=>{S.prog={};save();$("confirm").hidden=true;view==="list"?list():home()};
 
-let Q=[],cur=null,learn=true,total=0,right=0,wrong=0,revealed=false,res,given="";
-function start(l){learn=l;Q=shuf(pool().filter(c=>!l||isDue(c)));total=Q.length;right=wrong=0;if(Q.length)next();else home()}
+let Q=[],cur=null,total=0,right=0,wrong=0,revealed=false,res,given="";
+function start(){Q=shuf(pool().slice());total=Q.length;right=wrong=0;if(Q.length)next();else home()}
 function next(){if(!Q.length)return done();cur=Q.shift();revealed=false;res=undefined;given="";card()}
 function card(){
  view="card";
- const doneN=total-Q.length-1+(revealed?1:0),pct=total?Math.min(100,Math.round(doneN/total*100)):0;
+ const pct=total?Math.round(right/total*100):0;
  const typing=S.mode==="type";
  let body="",acts="";
  if(!revealed){
@@ -247,8 +238,8 @@ function card(){
  }
  app.innerHTML=`<div class="sess">
   <div class="bar"><button class="x" id="back" aria-label="Beenden"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  <div class="prog"><i style="width:${pct}%"></i></div><span class="cnt">${Math.min(total,doneN+(revealed?0:1))} / ${total}</span></div>
-  <div class="kart"><div class="meta"><span>${esc(T[cur.t])}${learn?"":" · frei üben"}</span><span class="pill">Phase ${ph(cur)}</span></div>
+  <div class="prog"><i style="width:${pct}%"></i></div><span class="cnt">${right} / ${total}</span></div>
+  <div class="kart"><div class="meta"><span>${esc(T[cur.t])}</span></div>
    <div class="q"><div class="lab">Deutsch</div><div class="word">${esc(cur.de)}</div>${body}</div></div>
   <div class="acts">${acts}</div>
   <div class="score">${right} richtig · ${wrong} falsch</div>
@@ -278,23 +269,22 @@ function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;
 function check(inp,a){const x=norm(norm(inp));if(!x)return false;return variants(a).some(v=>v===x||(v.length>5&&lev(v,x)<=1)||v.replace(/ /g,"")===x.replace(/ /g,""))}
 function grade(ok){
  if(ok)right++;else{wrong++;Q.push(cur)}
- if(learn){const p=ok?Math.min(6,ph(cur)+1):1;S.prog[cur.id]={p,d:ok?Date.now()+IV[p]*DAY-36e5:0};save()}
  next();
 }
 function done(){
  view="done";
  app.innerHTML=`<div class="sess"><div class="card" style="text-align:center;padding:36px 22px">
-  <h1>Geschafft</h1><p class="sub">${learn?"Alle fälligen Karten für heute gelernt.":"Freies Üben beendet."}</p>
-  <div class="stats" style="border:0;margin:16px 0 24px"><div><b>${total}</b>Karten</div><div><b style="color:var(--ok)">${right}</b>richtig</div><div><b style="color:var(--bad)">${wrong}</b>falsch</div></div>
+  <h1>Geschafft</h1><p class="sub">Alle Vokabeln richtig beantwortet. Falsche kamen am Ende noch einmal.</p>
+  <div class="stats" style="border:0;margin:16px 0 24px"><div><b>${total}</b>Vokabeln</div><div><b style="color:var(--ok)">${right}</b>richtig</div><div><b style="color:var(--bad)">${wrong}</b>falsch</div></div>
   <button class="btn wide" id="h">Zur Übersicht</button></div></div>`;
  $("h").onclick=home;
 }
 function list(){
  view="list";
  app.innerHTML=`<div class="bar"><button class="x" id="back" aria-label="Zurück"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 style="font-size:24px">Wortliste</h1></div>
- <input type="search" id="q" placeholder="Deutsch oder Englisch suchen …" style="margin-bottom:16px"><div class="lgrid" id="ls"></div><p class="sub" style="margin-top:20px">Gewusst: Karte rückt eine Phase weiter und kommt nach 1, 3, 9, 29 bzw. 90 Tagen wieder. Nicht gewusst: zurück in Phase 1. „Frei üben“ ändert keine Phasen.</p><button class="link" id="reset">Fortschritt zurücksetzen</button>`;
- const draw=()=>{const q=$("q").value.toLowerCase();$("ls").innerHTML=T.map((t,i)=>{const r=C.filter(c=>c.t===i&&(c.en+" "+c.de).toLowerCase().includes(q));return r.length?`<div class="card"><h2>${t} · ${r.length}</h2><ul class="list">${r.map(c=>`<li><div><div>${esc(c.de)}</div><div class="en">${esc(c.en)}</div></div><span class="pill">${ph(c)}</span></li>`).join("")}</ul></div>`:""}).join("")||`<p class="sub">Nichts gefunden.</p>`};
- $("q").oninput=draw;draw();$("back").onclick=home;$("reset").onclick=()=>{$("confirm").hidden=false};
+ <input type="search" id="q" placeholder="Deutsch oder Englisch suchen …" style="margin-bottom:16px"><div class="lgrid" id="ls"></div>`;
+ const draw=()=>{const q=$("q").value.toLowerCase();$("ls").innerHTML=T.map((t,i)=>{const r=C.filter(c=>c.t===i&&(c.en+" "+c.de).toLowerCase().includes(q));return r.length?`<div class="card"><h2>${t} · ${r.length}</h2><ul class="list">${r.map(c=>`<li><div><div>${esc(c.de)}</div><div class="en">${esc(c.en)}</div></div></li>`).join("")}</ul></div>`:""}).join("")||`<p class="sub">Nichts gefunden.</p>`};
+ $("q").oninput=draw;draw();$("back").onclick=home;
 }
 home();
 }
