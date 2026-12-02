@@ -83,7 +83,6 @@ details p{margin:4px 0 0}
 .home .tube{height:64px}
 .home .box{margin-top:18px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(min-height:900px) and (min-width:700px){.home{padding-top:6vh}}
 /* Lernen */
 .sess{max-width:680px;margin:0 auto}
 .bar{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
@@ -119,12 +118,64 @@ input[type=text],input[type=search]{width:100%;font:16px Inter,sans-serif;paddin
 .lgrid{display:grid;gap:16px}@media(min-width:820px){.lgrid{grid-template-columns:1fr 1fr}}
 .modal{position:fixed;inset:0;background:rgba(10,14,20,.5);display:grid;place-items:center;padding:20px;z-index:9}
 .modal .card{max-width:380px}
+/* Vollbild, kein Scrollen */
+
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;padding:0}
+#app{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;
+padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + clamp(16px,3vw,32px)) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + clamp(16px,3vw,32px))}
+#app.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;display:block}
+#app.scroll>*{max-width:1100px;margin-left:auto;margin-right:auto}
+.home{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;max-width:none;margin:0}
+.hl{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px}
+.hl header{margin:0}
+.hero{flex:1;min-height:150px;display:flex;flex-direction:column;gap:16px}
+.hero>div:first-child{flex:1;display:flex;flex-direction:column;justify-content:center}
+.hero .n{font-size:clamp(48px,12vh,120px);font-weight:700;line-height:1;letter-spacing:-.03em}
+.hero .l{color:var(--mute);font-size:15px;margin-top:6px}
+.btn.big{width:100%;min-height:56px;font-size:17px}
+.hr{display:flex;flex-direction:column;gap:18px}
+.home .topics{grid-template-columns:1fr 1fr}
+@media(min-width:768px){
+ .home,.hl,.hr{gap:24px}
+ .home .topic{min-height:80px}
+ .home .topic{font-size:clamp(17px,2.2vw,22px);padding:16px 20px;border-radius:16px}
+ .home .topic .ck{width:28px;height:28px}
+ .hero{padding:32px}
+ .hero .l{font-size:18px}
+ .btn.big{min-height:68px;font-size:20px;border-radius:16px}
+ .seg button{min-height:56px;font-size:17px}
+ #list{min-height:60px;font-size:17px}
+ h1{font-size:40px}.sub{font-size:16px}
+}
+.sess{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;width:100%;margin:0}
+.sess .bar{margin:0 0 16px}
+.sess .kart{flex:1;min-height:0;overflow:hidden}
+.sess .q{overflow:hidden}
+.sess.fin{justify-content:center;align-items:center}
+.sess.fin .card{width:100%;max-width:480px}
+@media(min-width:768px){
+ .sess .kart{padding:48px 56px;border-radius:28px}
+ .sess .word{font-size:clamp(36px,5.5vw,60px)}
+ .sess .ans .word{font-size:clamp(32px,5vw,54px)}
+ .sess .ex{font-size:19px;max-width:60ch}
+ .sess .lab,.sess .meta{font-size:15px}
+ .sess .acts .btn{min-height:68px;font-size:19px;border-radius:16px}
+ .sess input[type=text]{min-height:64px;font-size:20px}
+ .x{width:52px;height:52px}.cnt{font-size:16px}.prog{height:10px}
+}
+@media(max-height:640px){.sess .q{padding:12px 0}.ex{font-size:14px}}
+@media(min-width:768px) and (orientation:landscape){
+ .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .tw{flex:1;display:flex;flex-direction:column;min-height:0}
+ .home .topics{flex:1;grid-auto-rows:1fr}
+}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main class="wrap" id="app"></main>
+<main id="app"></main>
 <script>
 {
 const T=["Fast Fashion","Biodiversity","Renewable Energies","Climate Change"];
@@ -203,16 +254,17 @@ const CK='<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.
 let view="home";
 
 function home(){
- view="home";
+ view="home";app.className="";
  const n=pool().length;
  app.innerHTML=`<div class="home">
- <header><h1>Vokabeltrainer</h1><div class="sub">Deutsch → Englisch · ${C.length} Vokabeln</div></header>
- <div class="card"><div class="due"><div><div class="n">${n}</div><div class="l">Vokabeln ausgewählt</div></div>
- <button class="btn" id="go">Abfrage starten</button></div></div>
- <div><h2 class="h2">Themen</h2><div class="topics">${T.map((t,i)=>`<button class="topic" data-t="${i}" aria-pressed="${S.topics.includes(i)}"><span class="ck">${CK}</span><span>${t}</span></button>`).join("")}</div></div>
+ <div class="hl"><header><h1>Vokabeltrainer</h1><div class="sub">Deutsch → Englisch · ${C.length} Vokabeln</div></header>
+ <div class="card hero"><div><div class="n">${n}</div><div class="l">Vokabeln ausgewählt</div></div>
+ <button class="btn big" id="go">Abfrage starten</button></div></div>
+ <div class="hr">
+ <div class="tw"><h2 class="h2">Themen</h2><div class="topics">${T.map((t,i)=>`<button class="topic" data-t="${i}" aria-pressed="${S.topics.includes(i)}"><span class="ck">${CK}</span><span>${t}</span></button>`).join("")}</div></div>
  <div><h2 class="h2">Abfrage</h2><div class="seg" id="mode">${[["flip","Aufdecken"],["type","Eintippen"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join("")}</div></div>
  <button class="btn sec wide" id="list">Wortliste</button>
- </div>`;
+ </div></div>`;
  app.querySelectorAll(".topic").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;S.topics=S.topics.includes(t)?S.topics.filter(x=>x!==t):[...S.topics,t].sort();if(!S.topics.length)S.topics=[t];save();home()});
  $("mode").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.k;save();home()});
  $("go").onclick=start;$("list").onclick=list;
@@ -222,7 +274,7 @@ let Q=[],cur=null,total=0,right=0,wrong=0,revealed=false,res,given="";
 function start(){Q=shuf(pool().slice());total=Q.length;right=wrong=0;if(Q.length)next();else home()}
 function next(){if(!Q.length)return done();cur=Q.shift();revealed=false;res=undefined;given="";card()}
 function card(){
- view="card";
+ view="card";app.className="";
  const pct=total?Math.round(right/total*100):0;
  const typing=S.mode==="type";
  let body="",acts="";
@@ -272,15 +324,15 @@ function grade(ok){
  next();
 }
 function done(){
- view="done";
- app.innerHTML=`<div class="sess"><div class="card" style="text-align:center;padding:36px 22px">
+ view="done";app.className="";
+ app.innerHTML=`<div class="sess fin"><div class="card" style="text-align:center;padding:36px 22px">
   <h1>Geschafft</h1><p class="sub">Alle Vokabeln richtig beantwortet. Falsche kamen am Ende noch einmal.</p>
   <div class="stats" style="border:0;margin:16px 0 24px"><div><b>${total}</b>Vokabeln</div><div><b style="color:var(--ok)">${right}</b>richtig</div><div><b style="color:var(--bad)">${wrong}</b>falsch</div></div>
   <button class="btn wide" id="h">Zur Übersicht</button></div></div>`;
  $("h").onclick=home;
 }
 function list(){
- view="list";
+ view="list";app.className="scroll";app.scrollTop=0;
  app.innerHTML=`<div class="bar"><button class="x" id="back" aria-label="Zurück"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 style="font-size:24px">Wortliste</h1></div>
  <input type="search" id="q" placeholder="Deutsch oder Englisch suchen …" style="margin-bottom:16px"><div class="lgrid" id="ls"></div>`;
  const draw=()=>{const q=$("q").value.toLowerCase();$("ls").innerHTML=T.map((t,i)=>{const r=C.filter(c=>c.t===i&&(c.en+" "+c.de).toLowerCase().includes(q));return r.length?`<div class="card"><h2>${t} · ${r.length}</h2><ul class="list">${r.map(c=>`<li><div><div>${esc(c.de)}</div><div class="en">${esc(c.en)}</div></div></li>`).join("")}</ul></div>`:""}).join("")||`<p class="sub">Nichts gefunden.</p>`};
